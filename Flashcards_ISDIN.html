@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcards ISDIN</title>
+<style>
+  :root{--navy:#0b3d5c;--blue:#126e9e;--orange:#c75a00;--green:#1b7a3d;--red:#b3261e;--bg:#f4f7fa;--line:#dfe6ee;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:#1a1a1a}
+  header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:20px 18px;text-align:center}
+  header h1{margin:0;font-size:22px;letter-spacing:.5px}
+  header p{margin:6px 0 0;opacity:.9;font-size:13px}
+  .wrap{max-width:720px;margin:0 auto;padding:16px}
+  .card-btn{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:15px 18px;margin:9px 0;cursor:pointer;font-size:16px;transition:.15s}
+  .card-btn:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(18,110,158,.12)}
+  .card-btn b{color:var(--navy)}
+  .card-btn .n{background:#eaf4fb;color:var(--blue);border-radius:20px;padding:3px 11px;font-size:13px;font-weight:700}
+  .intro{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+  /* flashcard */
+  .stage{perspective:1400px;margin:10px 0}
+  .flip{position:relative;width:100%;min-height:300px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+  .flip.turned{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:26px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 4px 16px rgba(11,61,92,.12)}
+  .front{background:#fff;border:2px solid var(--blue)}
+  .back{background:linear-gradient(160deg,#0b3d5c,#126e9e);color:#fff;transform:rotateY(180deg)}
+  .cat{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:14px}
+  .front .cat{color:var(--orange)} .back .cat{color:#bfe3f5}
+  .q{font-size:20px;font-weight:600;color:var(--navy);line-height:1.4}
+  .a{font-size:19px;line-height:1.5}
+  .hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:11.5px;opacity:.55}
+  .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 2px}
+  .progress{flex:1;height:9px;background:#e4ebf1;border-radius:6px;overflow:hidden;min-width:100px}
+  .progress i{display:block;height:100%;background:var(--blue);width:0;transition:.2s}
+  .count{font-size:13px;color:#5a6b78;font-weight:700}
+  .nav{display:flex;gap:8px;margin:14px 0}
+  .nav button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer}
+  .nav button:hover{border-color:var(--blue)}
+  .know{color:var(--green);border-color:#bfe2c9!important}
+  .review{color:var(--orange);border-color:#f0d3b3!important}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+  .ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line);border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .ghost:hover{border-color:var(--blue)}
+  .done{text-align:center;padding:26px;background:#fff;border:1px solid var(--line);border-radius:14px}
+  .done .big{font-size:44px;font-weight:800;color:var(--green)}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;margin-left:6px}
+  .tag.k{background:#e9f6ee;color:var(--green)} .tag.r{background:#fff2e6;color:var(--orange)}
+  .note{font-size:12.5px;color:#6a7885;text-align:center;margin:14px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Flashcards ISDIN</h1>
+  <p>Tarjetas de repaso · toca para girar · marca lo que ya sabes</p>
+</header>
+<div class="wrap" id="app"></div>
+
+<script>
+const CARDS = [
+// FOTOBIOLOGÍA
+{c:"Fotobiología",q:"¿Qué radiación causa daño DIRECTO y a corto plazo (quemadura)?",a:"UVB — varía con la estación y la hora."},
+{c:"Fotobiología",q:"¿Qué radiación es constante todo el año y causa fotoenvejecimiento?",a:"UVA — daño indirecto a largo plazo (arrugas, manchas)."},
+{c:"Fotobiología",q:"La luz visible / luz azul (HE-VL)…",a:"Gran penetración; estrés oxidativo e hiperpigmentación. Constante todo el año."},
+{c:"Fotobiología",q:"¿Qué mide el SPF?",a:"La protección frente a UVB. (La UVA se indica con el sello UVA y PA)."},
+{c:"Fotobiología",q:"¿Qué es la MED?",a:"Mínima Dosis Eritematosa. SPF = MED con protección / MED sin protección."},
+{c:"Fotobiología",q:"¿Qué indica el PAO del envase?",a:"Period After Opening: meses de uso una vez abierto (por eso no se usa el del año pasado)."},
+{c:"Fotobiología",q:"Filtros QUÍMICOS: mecanismo, ventaja e inconveniente",a:"Absorben la energía · ventaja: buena cosmeticidad · inconveniente: posibles alergias."},
+{c:"Fotobiología",q:"Filtros FÍSICOS (minerales): mecanismo, ventaja e inconveniente",a:"Reflejan la energía · ventaja: seguridad · inconveniente: baja cosmeticidad (dejan blanco)."},
+{c:"Fotobiología",q:"Filtros ORGANOMINERALES (mixtos)",a:"Combinan absorción y reflexión · buena cosmeticidad y fotoestabilidad · pueden blanquear."},
+{c:"Fotobiología",q:"¿Qué son los CPDs?",a:"Dímeros de ciclobutano pirimidina (T=T) que forma la radiación en el ADN."},
+{c:"Fotobiología",q:"¿Qué hace el gen p53?",a:"Supresor de tumores: repara el ADN o, si es irreparable, induce apoptosis (sunburn cells)."},
+{c:"Fotobiología",q:"¿Qué son los PINGs?",a:"Ingredientes fotoprotectores (no filtros) que protegen a nivel celular frente al daño oxidativo y del ADN."},
+
+// FILTROS POR GAMA
+{c:"Filtros por gama",q:"¿Qué filtros lleva la gama Fusion Water?",a:"Químicos."},
+{c:"Filtros por gama",q:"¿Qué filtros llevan los fotoprotectores corporales?",a:"Mixtos."},
+{c:"Filtros por gama",q:"¿Qué filtros llevan Fotona/Eryfotona y FotoUltra?",a:"Mixtos (químico + mineral)."},
+{c:"Filtros por gama",q:"¿Qué filtros llevan los faciales pediátricos y los 'fusion fluid' de adulto?",a:"Minerales."},
+
+// ENVEJECIMIENTO / PIGMENTACIÓN
+{c:"Fotoenvejecimiento",q:"¿Qué % del envejecimiento causa el sol?",a:"El 80 %."},
+{c:"Fotoenvejecimiento",q:"Cronológico vs. exposomal",a:"Cronológico (intrínseco) = genético e inevitable. Exposomal (extrínseco) = evitable y modulable."},
+{c:"Fotoenvejecimiento",q:"¿Cuántos factores tiene el exposoma?",a:"7 (UV, luz azul, IR, polución, tabaco, alimentación, estrés). UV+polución x3 la oxidación."},
+{c:"Fotoenvejecimiento",q:"¿Qué es un antioxidante?",a:"Molécula que dona un electrón, estabiliza el radical libre y previene el daño."},
+{c:"Fotoenvejecimiento",q:"Melasma: características",a:"Manchas de bordes irregulares, pigmentación profunda (dermis), ligado a hormonas femeninas."},
+{c:"Fotoenvejecimiento",q:"Léntigos solares",a:"Manchas de sol y edad, bordes definidos, zonas fotoexpuestas, benignos, >50 años."},
+{c:"Fotoenvejecimiento",q:"¿Qué es la queratosis actínica (QA)?",a:"Lesión precancerosa en zonas fotoexpuestas; riesgo de carcinoma escamoso. Campo de cancerización."},
+{c:"Fotoenvejecimiento",q:"Ruta de la melanogénesis (4 pasos)",a:"1) Inducción → 2) tirosinasa/síntesis de melanina → 3) transferencia del melanosoma → 4) los queratinocitos acumulan melanina."},
+
+// FOTOPROTECCIÓN FACIAL
+{c:"Fotoprotección facial",q:"Eryfotona AK-NMSC: registro y SPF",a:"Medical device clase IIa · SPF100+ · para queratosis actínica y NMSC."},
+{c:"Fotoprotección facial",q:"¿Qué ingrediente repara el ADN en Eryfotona AK?",a:"Fotoliasa (DNA Repairsomes), que se activa con la luz visible."},
+{c:"Fotoprotección facial",q:"¿Qué es Eryfotona Night?",a:"Sérum de noche SIN SPF; Night Repairsomes (Micrococcus lysate, niacinamida, diosmina) + bakuchiol."},
+{c:"Fotoprotección facial",q:"DP3-Complex de Active Unify",a:"Esclareolida + Niacinamida + Pisum sativum. Indicado en embarazo y pre/post láser."},
+{c:"Fotoprotección facial",q:"¿Qué trata FotoUltra Redness?",a:"Las rojeces / rosácea (Soothing Active 4-t-butilciclohexanol + niacinamida)."},
+{c:"Fotoprotección facial",q:"¿Qué producto se indica en la alergia solar?",a:"FotoUltra Solar Allergy Protect (ectoína: hace la piel más resistente a la UV)."},
+{c:"Fotoprotección facial",q:"PING de Fusion Water Magic",a:"Alga roja mediterránea (Porphyridium cruentum) + vitamina E."},
+{c:"Fotoprotección facial",q:"Day Repairsomes de FW Magic Repair",a:"Fotoliasa encapsulada en liposomas + Collagen Booster Peptide + lipopéptido Q10."},
+{c:"Fotoprotección facial",q:"FW Magic by Alcaraz: ¿para qué?",a:"Para el deporte: Thermal Aging Protection (Physalis), resistente al sudor, wet skin."},
+{c:"Fotoprotección facial",q:"AGE Protect Active del maquillaje Coverage",a:"Dunaliella salina: previene la glicación, mejora firmeza y elasticidad."},
+{c:"Fotoprotección facial",q:"Complejo del Facial Mist",a:"5-H Complex (Sodium PCA, betaína, glicerina, ácido hialurónico)."},
+
+// CORPORAL / PEDIÁTRICA / ORAL
+{c:"Corporal · pediátrica · oral",q:"Ingrediente clave de la fotoprotección corporal",a:"Ginger Cell Protect (6-shogaol): protección celular antioxidante."},
+{c:"Corporal · pediátrica · oral",q:"¿Qué significa 'Wet Skin' / '5 Star'?",a:"Se puede aplicar sobre la piel mojada/húmeda."},
+{c:"Corporal · pediátrica · oral",q:"Bifásicos oleoacuosos (Hydro Oil/Lotion): ¿qué hacer antes?",a:"Agitar 5 segundos antes de usar."},
+{c:"Corporal · pediátrica · oral",q:"Hydro Oil vs. Hydro Lotion",a:"Hydro Oil: Natural Tan Booster (+81% bronceado, SPF30). Hydro Lotion: Chlorella Maris (detox, SPF50)."},
+{c:"Corporal · pediátrica · oral",q:"Skin Barrier Complex infantil",a:"Siempreviva + Pantenol. Faciales pediátricos = filtros minerales."},
+{c:"Corporal · pediátrica · oral",q:"¿Cuándo empezar SunISDIN y hasta cuándo?",a:"Al menos 15 días antes de la exposición y hasta 3 meses."},
+{c:"Corporal · pediátrica · oral",q:"SunISDIN VitAox vs. Pigment",a:"VitAox: prepara la piel al sol (carotenoides). Pigment: previene manchas (Unify Complex)."},
+{c:"Corporal · pediátrica · oral",q:"La piel infantil, ¿cómo es?",a:"20–30% más delgada, menos lípidos y melanina, defensa inmadura, mayor pérdida de agua."},
+
+// INGREDIENTES
+{c:"Ingredientes",q:"Vitamina C: propiedades clave",a:"Hidrosoluble, fotosensible, estable a pH ácido, esencial para el colágeno, inhibe la tirosinasa."},
+{c:"Ingredientes",q:"Vitamina E: propiedades",a:"Liposoluble, captadora de radicales libres; muy eficaz combinada con vitamina C."},
+{c:"Ingredientes",q:"Los 3 tipos de hidratantes",a:"Humectantes (captan agua), emolientes (restauran lípidos), oclusivos (forman película)."},
+{c:"Ingredientes",q:"Ejemplos de humectantes / oclusivos",a:"Humectantes: glicerina, urea, AH. Oclusivos: vaselina, ceras, lanolina, siliconas."},
+{c:"Ingredientes",q:"Ácido hialurónico: PM alto vs. bajo",a:"PM alto = hidratación superficial. PM bajo = penetra más, acción rellenadora profunda."},
+{c:"Ingredientes",q:"Urea: doble acción según concentración",a:"Baja = queratoplástica (hidrata). Alta = queratolítica (exfolia)."},
+{c:"Ingredientes",q:"Niacinamida: ¿qué es y qué hace?",a:"Vitamina B3: mejora la barrera, promueve ceramidas, reduce sensibilidad y pérdida de agua."},
+{c:"Ingredientes",q:"Retinal vs. retinol",a:"El retinaldehído convierte 11× más rápido y es 3× más potente que el retinol."},
+{c:"Ingredientes",q:"¿Qué son los retinol-like? Ejemplos",a:"Naturales que actúan como retinoides sin serlo, buena tolerancia. Bakuchiol, Vigna aconitifolia."},
+{c:"Ingredientes",q:"Reglas de uso de los retinoides",a:"De noche, piel limpia y seca, retinización progresiva, NO en verano, fotoprotector al día siguiente."},
+{c:"Ingredientes",q:"AHA vs. BHA vs. PHA",a:"AHA: pequeños, penetran más (glicólico). BHA: liposoluble, poro graso (salicílico). PHA: grandes, alta tolerancia."},
+{c:"Ingredientes",q:"Despigmentantes principales",a:"Ácido tranexámico (↓tirosinasa), 4-n-butilresorcinol, niacinamida (transferencia), hidroxiácidos."},
+{c:"Ingredientes",q:"Carnosina (péptido): ¿qué hace?",a:"Reduce la glicación de las proteínas y la formación de AGEs."},
+{c:"Ingredientes",q:"Ciclo de exfoliación por edad",a:"Bebé 14 días · adolescencia 28 · >20 años 42 · >50 años 84 días."},
+
+// ACNÉ
+{c:"Acné · Acniben",q:"¿Qué es el acné?",a:"Enfermedad inflamatoria crónica del folículo pilosebáceo; lesión elemental = comedón; afecta al 80% de los jóvenes."},
+{c:"Acné · Acniben",q:"Lesiones NO inflamatorias vs. inflamatorias",a:"No inflamatorias: comedón abierto (punto negro) y cerrado (espinilla). Inflamatorias: pápula, pústula, nódulo."},
+{c:"Acné · Acniben",q:"Acniben Night Concentrate: pauta y resultado",a:"Resultados visibles en 5 noches; aplicar 1 noche sí, 1 noche no."},
+{c:"Acné · Acniben",q:"Activos de la gama Acniben",a:"Gel matificante y Body: ác. salicílico/glicólico/láctico. Limpiador espuma: niacinamida. Micellar: reduce poros."},
+{c:"Acné · Acniben",q:"¿Qué hace Acniben Repair?",a:"Mejora la adherencia de los tratamientos antiacné (limpiador con ácido salicílico)."},
+
+// MUJER
+{c:"Mujer · ISDIN Woman",q:"¿Qué forma la flora vaginal y cuál es su pH?",a:"Principalmente Lactobacillus; pH normal en adulta = 4–5,5."},
+{c:"Mujer · ISDIN Woman",q:"Higiene Íntima ISDIN: tecnología e ingredientes",a:"Neutraq (olores), Bioecolia (prebiótico), betaína, ácido láctico (respeta el pH)."},
+{c:"Mujer · ISDIN Woman",q:"Óvulos vaginales: ¿qué son y pauta?",a:"Producto sanitario; restauran el microbioma (Melaleuca + Lactobacillus rhamnosus); 7 días."},
+{c:"Mujer · ISDIN Woman",q:"Antiestrías ISDIN Woman: ingredientes y seguridad",a:"Centella asiática, rosa mosqueta, hidroxiprolisilano CN. Seguro en el embarazo."},
+{c:"Mujer · ISDIN Woman",q:"Body Oil ISDIN Woman",a:"Óleo Soft Repair Complex + Schisandra; nutre, previene estrías y mejora cicatrices."},
+
+// DERMATOLOGÍA
+{c:"Dermatología",q:"Isdiben: qué es y contraindicación",a:"Isotretinoína oral (acné severo). NO indicado en embarazo/lactancia."},
+{c:"Dermatología",q:"Logo '–es +' de Itragerm",a:"'Menos es más': dosis baja (50 mg) con igual/mayor eficacia y mejor tolerancia que 100 mg."},
+{c:"Dermatología",q:"Verrutop: registro",a:"Producto sanitario (medical device); Nitrizinc Complex, para verrugas."},
+{c:"Dermatología",q:"Finastopic: componentes del Hair Booster",a:"Procapil, kopexil, ginkgo, biotina y adenosina."},
+{c:"Dermatología",q:"Lambdapil: composición",a:"Serenoa + Cucurbita + Pygeum (caída del cabello)."},
+{c:"Dermatología",q:"Clobisdin: qué es y ventaja",a:"Clobetasol cutáneo; ventaja de uso en el cuero cabelludo (confirmar detalle en el material)."},
+{c:"Dermatología",q:"Psorisdin y Nutradeica",a:"Psorisdin: psoriasis. Nutradeica: dermatitis seborreica / caspa."},
+
+// DATOS SUELTOS DE EXAMEN
+{c:"Datos de examen",q:"Único Ureadin SIN urea",a:"Ureadin Calm Oleogel."},
+{c:"Datos de examen",q:"¿Qué producto lleva geloil?",a:"Ureadin Ultra 40."},
+{c:"Datos de examen",q:"Productos exfoliantes (según el material)",a:"Podos, Ultra 40 y Clobisdin."},
+{c:"Datos de examen",q:"Nota de aprobado del examen",a:"30 sobre 60 (50 %)."}
+];
+
+// asignar categorías/orden
+const CATS = [...new Set(CARDS.map(c=>c.c))];
+const app=document.getElementById('app');
+let deck=[], idx=0, turned=false, status={}; // status[globalIndex] = 'know' | 'review'
+
+function menu(){
+  let html=`<div class="intro"><b style="color:var(--navy)">¿Cómo funciona?</b><br>Elige un mazo (o todos). Toca la tarjeta para ver la respuesta. Márcala <b style="color:var(--green)">"Lo sé"</b> o <b style="color:var(--orange)">"Repasar"</b>. Al final puedes repasar solo las marcadas para repasar.<br><span style="color:#6a7885;font-size:12.5px">Atajos: barra espaciadora = girar · ← → = navegar</span></div>`;
+  html+=`<button class="card-btn" onclick="start('all')"><b>Todas las tarjetas</b><span class="n">${CARDS.length}</span></button>`;
+  CATS.forEach(cat=>{
+    const n=CARDS.filter(c=>c.c===cat).length;
+    html+=`<button class="card-btn" onclick="start('${cat.replace(/'/g,"\\'")}')"><b>${cat}</b><span class="n">${n}</span></button>`;
+  });
+  html+=`<p class="note">Consejo: empieza por "Todas", marca lo que dudes como "Repasar" y machácalas hasta que te salgan solas.</p>`;
+  app.innerHTML=html; window.scrollTo(0,0);
+}
+
+function start(cat){
+  deck = CARDS.map((c,i)=>({...c,gi:i})).filter(c=>cat==='all'||c.c===cat);
+  // barajar
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  idx=0; turned=false; status={};
+  render();
+}
+
+function render(){
+  if(idx>=deck.length){ return summary(); }
+  const card=deck[idx];
+  const st=status[card.gi];
+  let html=`<div class="bar">
+      <button class="ghost" onclick="menu()">← Menú</button>
+      <div class="progress"><i style="width:${(idx)/deck.length*100}%"></i></div>
+      <span class="count">${idx+1}/${deck.length}</span>
+    </div>`;
+  html+=`<div class="stage"><div class="flip ${turned?'turned':''}" id="flip" onclick="flip()">
+      <div class="face front"><div class="cat">${card.c}${st?`<span class="tag ${st==='know'?'k':'r'}">${st==='know'?'Lo sé':'Repasar'}</span>`:''}</div><div class="q">${card.q}</div><div class="hint">toca para ver la respuesta</div></div>
+      <div class="face back"><div class="cat">Respuesta</div><div class="a">${card.a}</div></div>
+    </div></div>`;
+  html+=`<div class="nav">
+      <button class="review" onclick="mark('review')">↻ Repasar</button>
+      <button class="know" onclick="mark('know')">✓ Lo sé</button>
+    </div>`;
+  html+=`<div class="nav">
+      <button class="ghost" onclick="prev()" ${idx===0?'disabled':''}>← Anterior</button>
+      <button class="ghost" onclick="flip()">Girar</button>
+      <button class="ghost" onclick="next()">Siguiente →</button>
+    </div>`;
+  app.innerHTML=html; window.scrollTo(0,0);
+}
+
+function flip(){ turned=!turned; const f=document.getElementById('flip'); if(f) f.classList.toggle('turned',turned); }
+function next(){ turned=false; idx++; render(); }
+function prev(){ if(idx>0){turned=false; idx--; render();} }
+function mark(s){ status[deck[idx].gi]=s; if(idx+1<deck.length){ next(); } else { render(); } }
+
+function summary(){
+  const know=Object.values(status).filter(v=>v==='know').length;
+  const review=Object.values(status).filter(v=>v==='review').length;
+  const reviewCards=deck.filter(c=>status[c.gi]==='review');
+  let html=`<div class="done"><div class="big">✓</div>
+    <p style="font-size:18px;font-weight:700;color:var(--navy);margin:8px 0">¡Mazo completado!</p>
+    <p style="color:#5a6b78"><b style="color:var(--green)">${know}</b> que ya sabes · <b style="color:var(--orange)">${review}</b> para repasar</p>
+    <div class="toolbar">`;
+  if(reviewCards.length) html+=`<button class="ghost" style="border-color:#f0d3b3;color:var(--orange)" onclick="startReview()">Repasar solo las ${reviewCards.length} marcadas</button>`;
+  html+=`<button class="ghost" onclick="restart()">Repetir mazo</button><button class="ghost" onclick="menu()">Otro mazo</button></div></div>`;
+  app.innerHTML=html; window.scrollTo(0,0);
+}
+function restart(){ for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];} idx=0;turned=false;status={};render(); }
+function startReview(){ deck=deck.filter(c=>status[c.gi]==='review'); for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];} idx=0;turned=false;status={};render(); }
+
+document.addEventListener('keydown',e=>{
+  if(!deck.length||idx>=deck.length) return;
+  if(e.code==='Space'){e.preventDefault();flip();}
+  else if(e.code==='ArrowRight'){next();}
+  else if(e.code==='ArrowLeft'){prev();}
+});
+
+menu();
+</script>
+</body>
+</html>

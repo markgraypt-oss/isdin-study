@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exámenes de práctica ISDIN</title>
+<style>
+  :root{--navy:#0b3d5c;--blue:#126e9e;--orange:#c75a00;--green:#1b7a3d;--red:#b3261e;--bg:#f4f7fa;--card:#fff;--line:#dfe6ee;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:#1a1a1a;line-height:1.5}
+  header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:22px 18px;text-align:center}
+  header h1{margin:0;font-size:22px;letter-spacing:.5px}
+  header p{margin:6px 0 0;opacity:.9;font-size:13px}
+  .wrap{max-width:820px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .menu-btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:16px 18px;margin:10px 0;cursor:pointer;font-size:16px;transition:.15s}
+  .menu-btn:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(18,110,158,.12)}
+  .menu-btn b{color:var(--navy);font-size:17px}
+  .menu-btn span{display:block;color:#5a6b78;font-size:13px;margin-top:3px}
+  .qnum{color:var(--blue);font-weight:700;font-size:13px}
+  .qtext{font-weight:600;margin:4px 0 12px;font-size:15.5px;color:var(--navy)}
+  .opt{display:block;border:1.5px solid var(--line);border-radius:9px;padding:11px 13px;margin:7px 0;cursor:pointer;font-size:14.5px;transition:.12s}
+  .opt:hover{border-color:var(--blue);background:#f2f8fc}
+  .opt input{margin-right:9px}
+  .opt.sel{border-color:var(--blue);background:#eaf4fb}
+  .opt.correct{border-color:var(--green);background:#e9f6ee}
+  .opt.wrong{border-color:var(--red);background:#fbeceb}
+  .opt .tag{float:right;font-weight:700;font-size:12px}
+  .exp{margin-top:8px;font-size:13px;background:#fff7ec;border-left:3px solid var(--orange);padding:8px 11px;border-radius:0 6px 6px 0;color:#4a3a20}
+  button.primary{background:var(--orange);color:#fff;border:none;border-radius:10px;padding:13px 22px;font-size:16px;font-weight:700;cursor:pointer}
+  button.primary:hover{filter:brightness(1.07)}
+  button.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line);border-radius:10px;padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;margin:4px}
+  button.ghost:hover{border-color:var(--blue)}
+  .bar{position:sticky;top:0;background:rgba(244,247,250,.96);backdrop-filter:blur(4px);padding:10px 0;z-index:5;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .progress{flex:1;height:9px;background:#e4ebf1;border-radius:6px;overflow:hidden;min-width:120px}
+  .progress i{display:block;height:100%;background:var(--blue);width:0;transition:.2s}
+  .count{font-size:13px;color:#5a6b78;font-weight:600}
+  .scorebox{text-align:center;padding:22px}
+  .scorebox .big{font-size:52px;font-weight:800;line-height:1}
+  .badge{display:inline-block;padding:7px 18px;border-radius:30px;font-weight:800;font-size:15px;margin-top:10px;color:#fff}
+  .pass{background:var(--green)} .fail{background:var(--red)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+  .hidden{display:none}
+  .note{font-size:12.5px;color:#6a7885;text-align:center;margin:18px 0}
+  .warn{font-size:13px;color:#b3261e;background:#fbeceb;border-radius:8px;padding:9px 12px;margin-top:10px}
+  footer{text-align:center;color:#8794a0;font-size:12px;padding:24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Exámenes de práctica ISDIN</h1>
+  <p>3 simulacros · 60 preguntas · opciones A–D · apruebas con 30/60</p>
+</header>
+<div class="wrap" id="app"></div>
+<footer>Material de estudio · Simulacros de práctica</footer>
+
+<script>
+/* ============ BANCO DE PREGUNTAS ============ */
+/* a = índice de la respuesta correcta (0=A,1=B,2=C,3=D) */
+const EX1 = [
+{q:"¿Qué radiación produce daños DIRECTOS y a CORTO plazo (quemadura solar)?",o:["UVA","UVB","Infrarrojo (IR)","Luz visible"],a:1,e:"La UVB provoca la quemadura y el daño directo en el ADN; varía con la estación y la hora."},
+{q:"¿Qué radiación es CONSTANTE durante todo el año y todo el día y causa fotoenvejecimiento?",o:["UVB","UVC","UVA","IR-B"],a:2,e:"La UVA es constante y produce daño indirecto a largo plazo: arrugas, manchas."},
+{q:"El SPF mide la protección frente a…",o:["UVA","UVB","Luz azul","Infrarrojo"],a:1,e:"El SPF mide UVB. La UVA se indica con el sello UVA y con PA (PA++++)."},
+{q:"¿Qué significa MED?",o:["Media de exposición diaria","Mínima Dosis Eritematosa","Módulo de eritema dérmico","Máxima exposición diaria"],a:1,e:"SPF = MED con protección / MED sin protección. MED = dosis con la que aparece el eritema."},
+{q:"Los filtros QUÍMICOS (orgánicos) actúan…",o:["Reflejando la radiación","Absorbiendo la energía de la radiación","Dispersando el calor","Formando una capa opaca"],a:1,e:"Los químicos absorben; ventaja: buena cosmeticidad; inconveniente: posibles alergias."},
+{q:"Los filtros FÍSICOS (minerales) tienen como inconveniente principal…",o:["Provocar alergias","Baja cosmeticidad (dejan blanco)","No proteger frente a UVA","Ser fotosensibles"],a:1,e:"Reflejan la radiación; su ventaja es la seguridad y su inconveniente el efecto blanqueante."},
+{q:"¿Qué tipo de filtros lleva la gama Fusion Water?",o:["Minerales","Químicos","Organominerales","No lleva filtros"],a:1,e:"Fusion Water = filtros químicos."},
+{q:"¿Qué tipo de filtros llevan los fotoprotectores corporales?",o:["Solo químicos","Solo minerales","Mixtos","Ninguno"],a:2,e:"Los corporales usan filtros mixtos."},
+{q:"Eryfotona AK-NMSC está registrado como…",o:["Producto cosmético","Complemento alimenticio","Medical device (producto sanitario) clase IIa","Medicamento"],a:2,e:"Es un medical device clase IIa, indicado para queratosis actínica y NMSC."},
+{q:"¿Qué ingrediente reparador del ADN contiene Eryfotona AK-NMSC?",o:["Bakuchiol","Fotoliasa (DNA Repairsomes)","Ectoína","Ácido azelaico"],a:1,e:"La fotoliasa se activa con la luz visible y repara los dímeros de pirimidina."},
+{q:"¿Cuál es el SPF de Eryfotona AK-NMSC?",o:["SPF30","SPF50","SPF50+","SPF100+"],a:3,e:"Alta protección SPF100+ UVB/UVA."},
+{q:"Eryfotona Night es…",o:["Un fotoprotector con SPF50","Un sérum de noche SIN SPF que repara el daño solar","Un complemento oral","Un maquillaje"],a:1,e:"Sérum de noche (cosmético) con Night Repairsomes (Micrococcus lysate); no lleva SPF."},
+{q:"¿Qué producto se recomienda en el EMBARAZO para las manchas?",o:["FotoUltra Redness","FotoUltra Active Unify","Eryfotona AK-NMSC","Fusion Gel Sport"],a:1,e:"Active Unify (despigmentante) está recomendado en embarazo y pre/post láser."},
+{q:"El DP3-Complex de Active Unify está formado por…",o:["Ectoína + niacinamida + vitamina C","Esclareolida + Niacinamida + Pisum sativum","Bakuchiol + retinal + AH","Ác. azelaico + glicina + pantenol"],a:1,e:"DP3-Complex = Esclareolida + Niacinamida + Pisum sativum (todo el complex entra en examen)."},
+{q:"¿Qué producto trata la ROSÁCEA?",o:["FotoUltra Spot Prevent","FotoUltra Redness","Eryfotona Night","Fusion Water Magic Glow"],a:1,e:"FotoUltra Redness reduce las rojeces; el principal desencadenante de la rosácea es la UV."},
+{q:"El ingrediente clave de la fotoprotección CORPORAL es…",o:["Ginger Cell Protect (6-shogaol)","Ectoína","Dunaliella salina","Golden Glow Active"],a:0,e:"Ginger Cell Protect da protección celular antioxidante; es el ingrediente principal corporal."},
+{q:"¿Cuándo se debe empezar a tomar SunISDIN?",o:["El mismo día de la exposición","Al menos 15 días antes de la exposición","Solo después de quemarse","Un mes después del verano"],a:1,e:"Empezar al menos 15 días antes y mantener hasta 3 meses."},
+{q:"¿Qué característica define a los productos 'Wet Skin' / '5 Star'?",o:["Se aplican solo de noche","Se pueden aplicar sobre la piel mojada","No llevan filtros","Son exclusivamente minerales"],a:1,e:"Wet Skin = aplicables sobre piel húmeda/mojada."},
+{q:"¿Qué tipo de filtros llevan los faciales PEDIÁTRICOS?",o:["Químicos","Minerales","Ninguno","Solo PINGs"],a:1,e:"Los faciales pediátricos usan filtros minerales."},
+{q:"El Skin Barrier Complex de la gama infantil contiene…",o:["Urea + salicílico","Siempreviva + Pantenol","Retinal + bakuchiol","Ectoína + niacinamida"],a:1,e:"Siempreviva + Pantenol refuerzan la barrera de la piel infantil."},
+{q:"¿Qué vitamina antioxidante es hidrosoluble y fotosensible?",o:["Vitamina E","Vitamina C","Vitamina D","Vitamina A"],a:1,e:"La vitamina C (ácido L-ascórbico) es hidrosoluble, fotosensible y esencial para el colágeno."},
+{q:"La vitamina E (alfa-tocoferol) es…",o:["Hidrosoluble","Liposoluble y captadora de radicales libres","Un filtro físico","Un exfoliante"],a:1,e:"Es liposoluble; muy eficaz combinada con la vitamina C."},
+{q:"Los HUMECTANTES actúan…",o:["Formando película oclusiva","Captando agua y reteniéndola en el interior","Restaurando lípidos","Exfoliando"],a:1,e:"Humectantes: glicerina, urea, ácido hialurónico."},
+{q:"¿Cuál de estos es un OCLUSIVO?",o:["Glicerina","Ácido hialurónico","Vaselina","Urea"],a:2,e:"Oclusivos (vaselina, ceras, lanolina, siliconas) forman película que evita la pérdida de agua."},
+{q:"La UREA a alta concentración tiene acción…",o:["Queratoplástica (hidratante)","Queratolítica (exfoliante)","Despigmentante","Antioxidante"],a:1,e:"Baja concentración = queratoplástica (hidrata); alta = queratolítica (exfolia)."},
+{q:"¿Cuál es el único Ureadin que NO lleva urea?",o:["Ureadin Ultra 20","Ureadin Calm Oleogel","Ureadin Ultra 40","Ureadin Podos"],a:1,e:"Ureadin Calm Oleogel es el único sin urea."},
+{q:"El retinaldehído (retinal) frente al retinol es…",o:["Menos potente","Igual de potente","3 veces más potente y de conversión 11 veces más rápida","Un filtro solar"],a:2,e:"El retinal se convierte más rápido y es más potente que el retinol."},
+{q:"¿Cuál es un ingrediente 'retinol-like'?",o:["Ácido glicólico","Bakuchiol","Niacinamida","Ectoína"],a:1,e:"Bakuchiol y Vigna aconitifolia son retinol-like: actúan parecido pero no son retinoides."},
+{q:"¿Cuándo NO se debe iniciar el uso de retinoides?",o:["En invierno","En verano","Por la noche","En piel seca"],a:1,e:"No iniciar en verano; usar de noche y fotoprotector al día siguiente."},
+{q:"El ácido salicílico es un…",o:["AHA","BHA (beta-hidroxiácido)","PHA","Retinoide"],a:1,e:"El salicílico es un BHA, liposoluble, ideal para piel grasa (desobstruye el poro)."},
+{q:"Los AHA (alfa-hidroxiácidos) se caracterizan por…",o:["Ser liposolubles","Moléculas pequeñas de alta penetración","Alta tolerancia en piel sensible","No exfoliar"],a:1,e:"Ej.: glicólico, láctico, mandélico; peor tolerados en piel sensible."},
+{q:"La NIACINAMIDA es…",o:["Vitamina B3 que mejora la función barrera","Un filtro químico","Un AHA","Un retinoide"],a:0,e:"Niacinamida (B3): mejora la barrera, promueve ceramidas y reduce la sensibilidad."},
+{q:"La CARNOSINA es un péptido que…",o:["Exfolia la piel","Reduce la glicación (AGEs)","Es un filtro solar","Aumenta la melanina"],a:1,e:"La carnosina reduce la glicación de las proteínas y la formación de AGEs."},
+{q:"El acné es una enfermedad inflamatoria crónica del…",o:["Folículo pilosebáceo","Melanocito","Vaso sanguíneo","Corneocito"],a:0,e:"Su lesión elemental es el comedón; afecta al 80% de los jóvenes."},
+{q:"¿Cuál es una lesión NO inflamatoria del acné?",o:["Pústula","Nódulo","Punto negro (comedón abierto)","Pápula"],a:2,e:"No inflamatorias: comedón abierto (punto negro) y cerrado (espinilla)."},
+{q:"El Acniben Night Concentrate da resultados visibles en…",o:["24 horas","5 noches","1 mes","3 meses"],a:1,e:"Resultados visibles en 5 noches; se aplica 1 noche sí, 1 noche no."},
+{q:"¿Qué activo lleva el gel matificante Acniben?",o:["Ácido salicílico","Retinal","Urea","Ectoína"],a:0,e:"El gel matificante Acniben lleva ácido salicílico."},
+{q:"Isdiben (isotretinoína oral) NO está indicado en…",o:["Acné severo","Embarazo y lactancia","Adultos jóvenes","Piel grasa"],a:1,e:"Contraindicado en embarazo/lactancia por riesgo teratogénico (programa de prevención)."},
+{q:"El logo '–es +' de Itragerm significa…",o:["Menos precio, más cantidad","'Menos es más': dosis baja (50 mg) con igual o mayor eficacia","Menos filtros, más protección","Sin conservantes"],a:1,e:"Itraconazol 50 mg (baja dosis) frente a 100 mg convencional: menos dosis, mejor tolerancia."},
+{q:"Verrutop está registrado como…",o:["Cosmético","Complemento alimenticio","Producto sanitario (medical device)","Medicamento oral"],a:2,e:"Verrutop (Nitrizinc Complex) para verrugas es un producto sanitario."},
+{q:"Los componentes del Hair Booster System de Finastopic son…",o:["Serenoa + Cucurbita + Pygeum","Procapil, kopexil, ginkgo, biotina y adenosina","Retinal + bakuchiol","Ectoína + niacinamida"],a:1,e:"Finastopic (caída): Procapil, kopexil, ginkgo, biotina, adenosina."},
+{q:"Lambdapil (caída del cabello) contiene…",o:["Serenoa + Cucurbita + Pygeum","Clobetasol","Itraconazol","Isotretinoína"],a:0,e:"Lambdapil: Serenoa repens + Cucurbita + Pygeum."},
+{q:"Clobisdin contiene…",o:["Clobetasol (corticoide)","Itraconazol","Minoxidil","Ácido salicílico"],a:0,e:"Clobisdin = clobetasol cutáneo; con ventaja de uso en cuero cabelludo."},
+{q:"¿Qué producto se recomienda en la ALERGIA solar / fotodermatosis?",o:["FotoUltra Redness","FotoUltra Solar Allergy Protect","Fusion Gel Sport","Eryfotona Night"],a:1,e:"Solar Allergy Protect lleva ectoína, que hace la piel más resistente a la UV."},
+{q:"El maquillaje ISDIN Coverage SPF50+ lleva AGE Protect Active, que es…",o:["Ginger Cell Protect","Dunaliella salina (previene la glicación)","Ectoína","Bakuchiol"],a:1,e:"Dunaliella salina previene la glicación, reduce arrugas y mejora firmeza."},
+{q:"El daño solar en el ADN forma…",o:["Melanosomas","Dímeros de ciclobutano pirimidina (CPDs)","Radicales de urea","Ceramidas"],a:1,e:"Los CPDs (T=T): iCPDs (directos, luminosos) y dCPDs (oscuros, indirectos)."},
+{q:"El gen p53 actúa como…",o:["Filtro solar","Gen supresor de tumores (repara o induce apoptosis)","Antioxidante tópico","Hidratante"],a:1,e:"Si el daño es irreparable, p53 induce apoptosis (sunburn cells)."},
+{q:"El exposoma que acelera el envejecimiento incluye…",o:["Solo la radiación UV","7 factores (UV, luz azul, IR, polución, tabaco, alimentación, estrés)","Solo la genética","Solo la polución"],a:1,e:"UV + polución multiplican x3 la oxidación de la piel."},
+{q:"El melasma se caracteriza por…",o:["Bordes definidos y benigno","Pigmentación profunda ligada a hormonas femeninas","Aparecer solo en ancianos","Ser una lesión precancerosa"],a:1,e:"Manchas de bordes irregulares, pigmentación dérmica, ligado a hormonas (embarazo = cloasma)."},
+{q:"Los léntigos solares…",o:["Tienen bordes irregulares","Son manchas de sol y edad, benignas, comunes >50 años","Se deben a hormonas","Son precancerosos"],a:1,e:"Bordes definidos, zonas fotoexpuestas, daño solar crónico; son benignos."},
+{q:"La queratosis actínica (QA)…",o:["Es una mancha benigna","Es una lesión precancerosa con riesgo de carcinoma escamoso","Solo afecta a niños","Se cura con hidratación"],a:1,e:"Lesiones ásperas en zonas fotoexpuestas; campo de cancerización."},
+{q:"El envejecimiento CRONOLÓGICO (intrínseco) es…",o:["Evitable y modulable","Determinado genéticamente e inevitable","Causado por la polución","Igual que el exposomal"],a:1,e:"El exposomal (extrínseco) sí es evitable y modulable."},
+{q:"Un ANTIOXIDANTE actúa…",o:["Robando electrones","Donando un electrón para estabilizar el radical libre","Formando radicales","Bloqueando la UVB"],a:1,e:"Estabiliza el radical libre y previene el daño celular."},
+{q:"El ácido hialurónico de bajo peso molecular…",o:["Se queda en superficie","Penetra más y tiene acción rellenadora profunda","No hidrata","Es un filtro"],a:1,e:"PM bajo = mayor penetración; PM alto = hidratación superficial."},
+{q:"Los bifásicos oleoacuosos (Hydro Oil/Lotion) deben…",o:["Aplicarse solo de noche","Agitarse 5 segundos antes de usar","Guardarse en nevera","No usarse en verano"],a:1,e:"Son lociones bifásicas: agitar 5 segundos antes de usar."},
+{q:"FW Magic by Alcaraz está formulado especialmente para…",o:["Bebés","El deporte (resistente al sudor)","La noche","Pieles con acné"],a:1,e:"Lleva Thermal Aging Protection (Physalis pubescens) y es resistente al sudor."},
+{q:"La higiene íntima ISDIN Woman ayuda a mantener…",o:["Un pH alcalino","El pH fisiológico de la zona vulvovaginal","La flora nula","La sequedad"],a:1,e:"Con ácido láctico y Bioecolia; respeta el pH y refuerza la flora."},
+{q:"La flora vaginal está formada principalmente por…",o:["Candida","Lactobacillus","Gardnerella","Trichomonas"],a:1,e:"El pH vaginal normal en la mujer adulta es 4–5,5."},
+{q:"ISDIN Woman Antiestrías es…",o:["Peligroso en el embarazo","Seguro en el embarazo","Un filtro solar","Un óvulo vaginal"],a:1,e:"Crema con Centella asiática y rosa mosqueta; seguro en embarazo."},
+{q:"Los PINGs son…",o:["Filtros solares clásicos","Ingredientes fotoprotectores que actúan a nivel celular","Conservantes","Exfoliantes"],a:1,e:"No son filtros; refuerzan la protección frente al daño oxidativo y del ADN."}
+];
+
+const EX2 = [
+{q:"La luz visible / luz azul (HE-VL)…",o:["No penetra en la piel","Tiene gran penetración y causa estrés oxidativo e hiperpigmentación","Solo produce calor","Es bloqueada por la atmósfera"],a:1,e:"Constante todo el año; relacionada con fotoenvejecimiento e hiperpigmentación en fototipos altos."},
+{q:"El infrarrojo (IR-A)…",o:["Produce quemadura directa","Penetra mucho y genera estrés oxidativo (sensación de calor)","No afecta a la piel","Solo actúa de noche"],a:1,e:"El IR da sensación de calor y se relaciona con el fotoenvejecimiento."},
+{q:"El PAO (Period After Opening) indica…",o:["El SPF del producto","Los meses de uso una vez abierto el envase","La protección UVA","La cantidad a aplicar"],a:1,e:"Por eso no se debe usar el fotoprotector del verano pasado."},
+{q:"La UVA se indica en el envase con…",o:["El número de SPF","El sello UVA y PA (PA++++)","Las estrellas","El PAO"],a:1,e:"El SPF mide UVB; la UVA se refleja con el sello UVA / PA."},
+{q:"Los filtros ORGANOMINERALES (mixtos)…",o:["Solo absorben","Solo reflejan","Combinan ambos mecanismos (buena cosmeticidad y fotoestabilidad)","No protegen UVA"],a:2,e:"Inconveniente: pueden blanquear y son más difíciles de incorporar."},
+{q:"¿Qué tipo de filtros llevan Fotona/Eryfotona y FotoUltra?",o:["Solo químicos","Solo minerales","Mixtos (químico + mineral)","Ninguno"],a:2,e:"Fotona/FotoUltra usan filtros mixtos."},
+{q:"El PING de Fusion Water Magic es…",o:["Ectoína","Alga roja mediterránea (Porphyridium cruentum) + vitamina E","Bakuchiol","Ácido salicílico"],a:1,e:"Aporta poder antioxidante; FW Magic protege UVA-1 con filtros + PINGs."},
+{q:"Los Day Repairsomes de FW Magic Repair contienen…",o:["Fotoliasa encapsulada en liposomas","Urea","Retinol","Ácido glicólico"],a:0,e:"Fotoliasa + Collagen Booster Peptide + lipopéptido Q10 + ácido hialurónico."},
+{q:"El Collagen Booster Peptide…",o:["Reduce la melanina","Estimula la síntesis de colágeno","Es un filtro físico","Exfolia la piel"],a:1,e:"Aparece en las fórmulas Repair de la gama Magic."},
+{q:"¿Qué producto es un maquillaje con muy alta protección?",o:["Invisible Stick","ISDIN Fotoprotector Coverage SPF50+","Facial Mist","Eryfotona Night"],a:1,e:"Coverage: SPF50+, cobertura modulable, AGE Protect Active."},
+{q:"El Facial Mist ISDIN contiene el complejo…",o:["DP3-Complex","5-H Complex (Sodium PCA, betaína, glicerina, AH)","Unify Complex","Soft Repair Complex"],a:1,e:"Bruma facial SPF50 aplicable sobre piel húmeda."},
+{q:"Eryfotona Night contiene…",o:["Fotoliasa","Night Repairsomes (Micrococcus lysate, niacinamida, diosmina)","Ectoína","Ginger Cell Protect"],a:1,e:"Sérum de noche; también Bakuchiol, alantoína y melatonina; sin SPF."},
+{q:"El SPF de FotoUltra Active Unify y Spot Prevent es…",o:["SPF30","SPF50+","SPF15","Sin SPF"],a:1,e:"Ambos son de muy alta protección SPF50+ para el manejo de manchas."},
+{q:"FotoUltra Solar Allergy Protect contiene…",o:["Ácido azelaico","Ectoína + regulador de la sensibilidad + niacinamida","Fotoliasa","Retinal"],a:1,e:"La ectoína potencia los mecanismos naturales de protección de la piel."},
+{q:"FotoUltra Redness contiene el Soothing Active…",o:["4-t-butilciclohexanol","Bakuchiol","Urea","Selenio"],a:0,e:"Junto a ácido azelaico + glicina y niacinamida para las rojeces."},
+{q:"El Scalp & Hair Spray protege el cabello frente a la luz azul con…",o:["Esclareolida","Urea","Retinol","Ácido glicólico"],a:0,e:"También lleva Pisum sativum y Physalis pubescens."},
+{q:"Fusion Gel Sport by Alcaraz lleva Thermal Aging Protection, que es…",o:["Ginger Cell Protect","Physalis pubescens","Dunaliella salina","Golden Glow Active"],a:1,e:"Protege del daño oxidativo producido por el calor; wet skin y resistente al sudor."},
+{q:"SunISDIN Pigment refuerza la rutina antimanchas con…",o:["Ginger Cell Protect","Unify Complex (Pinus pinaster, selenio, vit. C y E)","Fotoliasa","Ectoína"],a:1,e:"Complemento alimenticio para prevenir hiperpigmentaciones desde el interior."},
+{q:"SunISDIN VitAox Ultra sirve para…",o:["Tratar el acné","Preparar la piel para la exposición solar (fotoinmunoprotección)","Reafirmar el cuerpo","Hidratar la zona íntima"],a:1,e:"Con carotenoides antioxidantes; 1 cápsula al día."},
+{q:"¿Hasta cuándo se mantiene SunISDIN?",o:["Solo 1 semana","Hasta 3 meses","Solo durante la quemadura","Todo el año obligatoriamente"],a:1,e:"Empezar 15 días antes y mantener durante y hasta 3 meses."},
+{q:"La MELATONINA en cosmética…",o:["Aumenta la melanina","Repara y favorece antioxidantes endógenos (ritmo circadiano)","Es un filtro UVB","Es un exfoliante"],a:1,e:"Acción anti-aging: antioxidante, anti-inflamatoria."},
+{q:"Los EMOLIENTES…",o:["Captan agua del ambiente","Restauran los lípidos naturales de la piel","Forman película oclusiva","Exfolian"],a:1,e:"Ej.: aceites vegetales, ceramidas."},
+{q:"¿Qué activo interfiere en la transferencia del melanosoma a los queratinocitos?",o:["Ácido glicólico","Niacinamida","Vitamina E","Ectoína"],a:1,e:"La niacinamida es despigmentante por esa vía."},
+{q:"El ácido tranexámico…",o:["Es un filtro físico","Deriva de la lisina y reduce la tirosinasa","Es un oclusivo","Aumenta la melanina"],a:1,e:"Despigmentante que actúa sobre la actividad de la tirosinasa."},
+{q:"Las MATRIKINAS son péptidos que…",o:["Exfolian","Estimulan colágeno y elastina (regeneración y reparación)","Bloquean la UVA","Reducen el sebo"],a:1,e:"Actúan como mensajeros biológicos de reparación."},
+{q:"Los PHA (poli-hidroxiácidos) se caracterizan por…",o:["Baja tolerancia","Moléculas grandes de menor penetración y alta tolerancia","Ser liposolubles","No hidratar"],a:1,e:"Ej.: gluconolactona, ácido lactobiónico; aptos para piel sensible."},
+{q:"El ALANTOÍNA es un…",o:["Filtro solar","Calmante que estimula la regeneración de la piel","Retinoide","Exfoliante químico"],a:1,e:"Ingrediente calmante y reparador."},
+{q:"El PANTENOL es…",o:["Vitamina C","Provitamina B5, humectante y calmante","Un AHA","Un filtro químico"],a:1,e:"Favorece la reparación epidérmica."},
+{q:"¿Dónde se localiza con más frecuencia el acné?",o:["Piernas","Cara (92%)","Manos","Pies"],a:1,e:"Cara 92%, espalda 61%, pecho 45%."},
+{q:"La fisiopatología del acné incluye…",o:["Hiperqueratinización + hipersecreción sebácea + inflamación + proliferación bacteriana","Solo estrés oxidativo","Solo genética","Falta de melanina"],a:0,e:"Los 4 factores confluyen en la obstrucción del folículo."},
+{q:"El limpiador en espuma Acniben lleva…",o:["Niacinamida","Retinal","Urea","Clobetasol"],a:0,e:"El Micellar Cleanser Acniben reduce además el tamaño de los poros."},
+{q:"El Acniben Body contiene…",o:["Solo agua","Ácido glicólico, láctico y salicílico","Ectoína","Fotoliasa"],a:1,e:"Combinación de hidroxiácidos para el cuerpo."},
+{q:"El Acniben Repair…",o:["Es un filtro solar","Mejora la adherencia de los tratamientos antiacné","Es un óvulo","Es un complemento oral"],a:1,e:"El limpiador Repair lleva ácido salicílico."},
+{q:"El Body Oil de ISDIN Woman contiene…",o:["Óleo Soft Repair Complex + Schisandra chinensis","Clobetasol","Ectoína","Urea"],a:0,e:"Nutre y mejora la apariencia de estrías y cicatrices; apto en embarazo/posparto."},
+{q:"El Reafirmante ISDIN Woman contiene…",o:["Proteasyl + Centella asiática","Isotretinoína","Fotoliasa","Ácido salicílico"],a:0,e:"Para la flacidez; ideal posparto."},
+{q:"Los óvulos vaginales ISDIN Woman se aplican durante…",o:["1 día","7 días","1 mes","3 meses"],a:1,e:"Restauran el microbioma (Melaleuca + Lactobacillus rhamnosus)."},
+{q:"La piel infantil, comparada con la del adulto…",o:["Es más gruesa","Es 20–30% más delgada y con menos melanina","Tiene más lípidos","Se defiende mejor del sol"],a:1,e:"Mayor pérdida de agua, defensa inmadura, menor protección solar."},
+{q:"¿Qué producto es un medical device con SPF100+?",o:["Fusion Water Magic","Eryfotona AK-NMSC","Facial Mist","Coverage"],a:1,e:"Clase IIa, para queratosis actínica y NMSC."},
+{q:"La fotoliasa se activa con…",o:["El calor","La luz visible","El agua","El pH ácido"],a:1,e:"Repara los dímeros de pirimidina del ADN."},
+{q:"El 80% del envejecimiento de la piel se debe a…",o:["La genética","El sol","La alimentación","El deporte"],a:1,e:"De ahí la importancia de la fotoprotección diaria."},
+{q:"La hiperpigmentación post-inflamatoria (HPI) aparece tras…",o:["Beber agua","Acné, cirugía o tratamientos, y empeora con el sol","Usar fotoprotector","Dormir bien"],a:1,e:"Por liberación de mediadores que estimulan la melanina."},
+{q:"El proceso de GLICACIÓN…",o:["Hidrata la piel","Endurece el colágeno y la elastina (forma AGEs)","Es un filtro","Elimina manchas"],a:1,e:"La carnosina y Dunaliella salina ayudan a prevenirla."},
+{q:"Las estrías ROSADAS son…",o:["Antiguas","Recientes (con flujo sanguíneo)","Cicatrices quirúrgicas","Manchas solares"],a:1,e:"Las blancas son más antiguas, con menor flujo sanguíneo."},
+{q:"El lubricante ISDIN Woman…",o:["Daña el preservativo","Respeta espermatozoides y preservativo (efecto 90 min)","Es un filtro solar","Es un antibiótico"],a:1,e:"Hidrogel íntimo de textura similar al moco cervical."},
+{q:"¿Qué producto lleva geloil?",o:["Ureadin Ultra 40","Acniben gel","Fusion Water","Eryfotona Night"],a:0,e:"El geloil corresponde a Ureadin Ultra 40."},
+{q:"¿Cuáles son productos exfoliantes según el material?",o:["Facial Mist e Invisible Stick","Podos, Ultra 40 y Clobisdin","Eryfotona AK y Night","Body Oil y Reafirmante"],a:1,e:"Podos, Ultra 40 y Clobisdin figuran como exfoliantes."},
+{q:"El SPF se clasifica como 'muy alta protección' a partir de…",o:["SPF15","SPF30","SPF50","SPF50+"],a:3,e:"Baja 6–10, media 15–25, alta 30–50, muy alta 50+."},
+{q:"La cantidad recomendada de fotoprotector es…",o:["La mínima posible","La suficiente y reaplicando (2 mg/cm²)","Solo una vez al día","Solo en la playa"],a:1,e:"La protección real depende de la cantidad aplicada y la reaplicación."},
+{q:"¿Qué producto se indica pre y post tratamientos con láser?",o:["FotoUltra Active Unify","Acniben Body","Fusion Gel Sport","Eryfotona Night"],a:0,e:"Active Unify: previene manchas, apto embarazadas y pre/post láser."},
+{q:"El ingrediente Dunaliella salina (AGE Protect Active) previene…",o:["La deshidratación","La glicación","Las alergias","La caída del cabello"],a:1,e:"Reduce arrugas y mejora elasticidad y firmeza."},
+{q:"La vitamina C es especialmente eficaz combinada con…",o:["Urea","Vitamina E","Ácido salicílico","Clobetasol"],a:1,e:"Vitaminas C (hidrosoluble) y E (liposoluble) actúan en distintas capas."},
+{q:"Los RETINOIDES son derivados de la…",o:["Vitamina C","Vitamina A","Vitamina D","Vitamina B3"],a:1,e:"Se convierten en ácido retinoico (forma activa)."},
+{q:"La exfoliación natural de la piel en un adulto >20 años tarda aproximadamente…",o:["14 días","28 días","42 días","84 días"],a:2,e:"Bebé 14, adolescencia 28, >20 años 42, >50 años 84 días."},
+{q:"¿Qué tipo de exfoliante es el ácido glicólico?",o:["BHA","AHA","PHA","Enzimático"],a:1,e:"AHA de molécula pequeña, alta penetración."},
+{q:"El Body Glow lleva Firming Booster, que es…",o:["Pistacia Lentiscus","Ginger Cell Protect","Ectoína","Urea"],a:0,e:"Mejora la firmeza; también Golden Glow Active para luminosidad."},
+{q:"Hydro Oil potencia el bronceado gracias a…",o:["Chlorella Maris","Natural Tan Booster","Fotoliasa","Retinal"],a:1,e:"Estimula la melanina, +81% de bronceado natural; SPF30."},
+{q:"Hydro Lotion detoxifica la piel gracias a…",o:["Chlorella Maris","Golden Glow Active","Ectoína","Urea"],a:0,e:"Alto poder antioxidante; SPF50."},
+{q:"La menarquia es…",o:["La menopausia","La primera menstruación","La atrofia vaginal","El embarazo"],a:1,e:"Ocurre en la adolescencia dentro de las etapas de la mujer."},
+{q:"El pH vaginal normal en la mujer adulta es…",o:["2–3","4–5,5","7–8","9–10"],a:1,e:"La flora de Lactobacillus mantiene ese pH ácido protector."},
+{q:"Nutradeica está indicado para…",o:["Verrugas","Dermatitis seborreica / caspa","Estrías","Alergia solar"],a:1,e:"Cuidado de la piel con dermatitis seborreica."}
+];
+
+const EX3 = [
+{q:"¿Cuál de estas radiaciones NO varía a lo largo del año?",o:["UVB","UVA y HE-VL","Todas varían","UVC"],a:1,e:"La UVB varía; UVA y luz visible son constantes."},
+{q:"La quemadura solar y las alergias solares se relacionan sobre todo con…",o:["UVA","UVB","IR","Luz visible"],a:1,e:"La UVB es la principal responsable del eritema y las fotodermatosis."},
+{q:"Las 'sunburn cells' son…",o:["Melanocitos activos","Queratinocitos dañados irreversiblemente por UVB (apoptosis)","Células madre","Fibroblastos"],a:1,e:"Se forman cuando el daño del ADN es irreparable (vía p53)."},
+{q:"Los 'dark CPDs' (CPDs oscuros)…",o:["Se forman solo durante la exposición","Se siguen formando horas después de la exposición","No dañan el ADN","Son filtros"],a:1,e:"Acción indirecta; Eryfotona Night ayuda a repararlos."},
+{q:"El fotoprotector del verano pasado…",o:["Se puede usar sin problema","No debería usarse (ver PAO)","Protege más al envejecer","Solo sirve en invierno"],a:1,e:"El PAO indica los meses de uso tras abrirlo."},
+{q:"¿Qué gama usa filtros exclusivamente químicos?",o:["Corporales","Fusion Water","Pediátricos faciales","Eryfotona"],a:1,e:"Fusion Water = químicos; pediátricos faciales = minerales."},
+{q:"FW Magic protege frente a UVA-1…",o:["Con filtros específicos UVA-1","Combinando filtros UV tradicionales + PINGs","Solo con minerales","No protege UVA-1"],a:1,e:"Sin necesidad de filtros específicos UVA-1."},
+{q:"Magic Color protege de la luz azul gracias a…",o:["Óxido de hierro (pigmentos)","Urea","Retinal","Ectoína"],a:0,e:"Los pigmentos de óxido de hierro protegen frente a la luz visible."},
+{q:"El Invisible Stick es ideal para…",o:["Todo el cuerpo","Zonas específicas y delicadas 'on the go'","La zona íntima","El cuero cabelludo del bebé"],a:1,e:"Formato stick invisible, resistente al agua y al sudor."},
+{q:"¿Qué producto NO lleva SPF?",o:["Fusion Water Magic","Eryfotona Night","FotoUltra Redness","Coverage"],a:1,e:"Eryfotona Night es un sérum de noche reparador, sin SPF."},
+{q:"El principal desencadenante de la rosácea es…",o:["El frío","La radiación ultravioleta","La alimentación","El maquillaje"],a:1,e:"Por eso Redness combina protección UV y calmantes."},
+{q:"La ectoína (Solar Allergy Protect)…",o:["Blanquea la piel","Hace la piel más resistente frente a la radiación UV","Es un filtro físico","Aumenta el sebo"],a:1,e:"Potencia los mecanismos naturales de protección de la piel."},
+{q:"El SunISDIN se recomienda a personas con…",o:["Piel sin necesidades","Alta exposición solar / necesidades específicas","Solo niños","Solo deportistas"],a:1,e:"VitAox prepara la piel; Pigment previene manchas."},
+{q:"El ácido L-ascórbico es la forma pura de la…",o:["Vitamina A","Vitamina C","Vitamina E","Vitamina B3"],a:1,e:"Estable a pH ácido; si se oxida y cambia de color pierde eficacia."},
+{q:"¿Cuál es un problema de formulación de la vitamina C?",o:["Es demasiado estable","Se oxida con facilidad y tiene baja penetración","No aporta beneficios","Es liposoluble"],a:1,e:"Inestabilidad química y baja penetración (hidrosoluble)."},
+{q:"La glicerina es un…",o:["Oclusivo","Humectante","Emoliente","Filtro"],a:1,e:"Humectante: capta agua y la retiene en el interior."},
+{q:"La urea a baja concentración es…",o:["Queratolítica (exfoliante)","Queratoplástica (hidratante)","Un filtro","Un despigmentante"],a:1,e:"A alta concentración se vuelve queratolítica (exfoliante)."},
+{q:"El bakuchiol es…",o:["Un retinoide","Un retinol-like natural de buena tolerancia","Un AHA","Un filtro físico"],a:1,e:"Actúa parecido a los retinoides sin serlo; sinergia con retinal."},
+{q:"Antes de introducir un retinoide potente conviene…",o:["Empezar en verano","Hacer una retinización progresiva","Aplicarlo de día","No usar fotoprotector"],a:1,e:"De noche, piel limpia y seca, y fotoprotector al día siguiente."},
+{q:"El ácido salicílico (BHA) es ideal para…",o:["Piel muy seca","Piel grasa (desobstruye el poro)","Bebés","Zona íntima"],a:1,e:"Liposoluble y con acción queratolítica."},
+{q:"La niacinamida promueve la producción de…",o:["Melanina","Ceramidas (mejora la barrera)","Sebo","Radicales libres"],a:1,e:"Reduce la pérdida transepidérmica de agua."},
+{q:"La lesión elemental del acné es…",o:["La pústula","El comedón","El nódulo","La mancha"],a:1,e:"Enfermedad inflamatoria crónica del folículo pilosebáceo."},
+{q:"El Acniben Micellar Cleanser…",o:["Aumenta los poros","Reduce el tamaño de los poros","Es un filtro solar","Es un óvulo"],a:1,e:"Producto de limpieza de la gama Acniben."},
+{q:"¿Qué producto se aplica '1 noche sí, 1 noche no'?",o:["Acniben gel matificante","Acniben Night Concentrate","Eryfotona AK","Fusion Water"],a:1,e:"Resultados visibles en 5 noches."},
+{q:"Isdiben es…",o:["Clobetasol tópico","Isotretinoína oral para acné severo","Itraconazol","Minoxidil"],a:1,e:"Contraindicado en embarazo/lactancia."},
+{q:"¿A quién NO se le indica Isdiben?",o:["Adolescentes con acné","Embarazadas y en lactancia","Hombres adultos","Pieles grasas"],a:1,e:"Por riesgo teratogénico (programa de prevención de embarazo)."},
+{q:"Itragerm contiene…",o:["Itraconazol (antifúngico)","Clobetasol","Isotretinoína","Serenoa"],a:0,e:"Dosis de 50 mg ('menos es más') frente a 100 mg convencional."},
+{q:"El registro de Verrutop es…",o:["Cosmético","Producto sanitario","Complemento alimenticio","Medicamento"],a:1,e:"Actúa sobre las verrugas con Nitrizinc Complex."},
+{q:"Finastopic es un…",o:["Fotoprotector","Sistema Hair Booster para la caída","Óvulo vaginal","Corticoide"],a:1,e:"Componentes: Procapil, kopexil, ginkgo, biotina, adenosina."},
+{q:"¿Cuál de estos NO es componente del Hair Booster de Finastopic?",o:["Procapil","Kopexil","Clobetasol","Biotina"],a:2,e:"El clobetasol pertenece a Clobisdin, no a Finastopic."},
+{q:"Lambdapil combina…",o:["Serenoa + Cucurbita + Pygeum","Itraconazol + biotina","Retinal + bakuchiol","Ectoína + niacinamida"],a:0,e:"Para la caída del cabello."},
+{q:"Clobisdin ofrece ventaja en…",o:["El cuero cabelludo","La zona íntima","Los pies","Los ojos"],a:0,e:"Clobetasol con formulación adecuada para el cuero cabelludo."},
+{q:"La autoexploración mamaria…",o:["No sirve","Es clave para la detección precoz","Solo la hace el médico","Se hace una vez al año"],a:1,e:"Recomendada mensualmente; 5 minutos y 3 pasos."},
+{q:"El envejecimiento EXPOSOMAL es…",o:["Inevitable","Evitable y modulable","Genético","Igual al cronológico"],a:1,e:"Inducido por el exposoma (7 factores)."},
+{q:"El estrés oxidativo se produce cuando…",o:["Hay más antioxidantes que radicales","Los radicales libres superan la capacidad antioxidante","No hay radiación","La piel está hidratada"],a:1,e:"Desequilibrio entre radicales libres y defensas."},
+{q:"El SPF NO informa sobre…",o:["La protección UVB","La protección UVA","El eritema","La quemadura"],a:1,e:"La UVA se indica con el sello UVA y PA."},
+{q:"¿Qué producto se recomienda a embarazadas para las manchas?",o:["FotoUltra Active Unify","Isdiben","Itragerm","Acniben Night"],a:0,e:"Active Unify es apto en el embarazo."},
+{q:"Los productos 'Wet Skin' se pueden aplicar…",o:["Solo en piel seca","Sobre la piel mojada","Solo de noche","Solo en la cara"],a:1,e:"Como el Body Lotion Spray Wet Skin y FW Magic 5 Star."},
+{q:"El pigmento de interferencia de FotoUltra Redness aporta…",o:["Efecto corrector inmediato de las rojeces","Bronceado","Exfoliación","Hidratación oclusiva"],a:0,e:"Junto a niacinamida y ácido azelaico + glicina."},
+{q:"El complejo 5-H del Facial Mist incluye…",o:["Sodium PCA, betaína, glicerina y ácido hialurónico","Fotoliasa","Ectoína","Clobetasol"],a:0,e:"Hidrata, refresca y mejora la función barrera."},
+{q:"La higiene íntima ISDIN incluye la tecnología…",o:["Neutraq (neutraliza olores)","Full Blend","DP3","Thermal Aging"],a:0,e:"Con Bioecolia (prebiótico) y ácido láctico."},
+{q:"El Antiestrías ISDIN Woman contiene Centella asiática, que…",o:["Estimula colágeno y fibronectina","Es un filtro solar","Aumenta el sebo","Blanquea"],a:0,e:"También rosa mosqueta e hidroxiprolisilano CN."},
+{q:"El único Ureadin sin urea es…",o:["Ureadin Ultra 40","Ureadin Calm Oleogel","Ureadin Podos","Ureadin Ultra 20"],a:1,e:"El resto de la gama Ureadin sí lleva urea."},
+{q:"El geloil corresponde a…",o:["Ureadin Ultra 40","Acniben Body","Fusion Gel Sport","Eryfotona Night"],a:0,e:"Dato marcado como pregunta de examen."},
+{q:"¿Qué tres productos figuran como exfoliantes?",o:["Podos, Ultra 40 y Clobisdin","Body Oil, Reafirmante y Óvulos","Mist, Stick y Coverage","AK, Night y Redness"],a:0,e:"Podos, Ultra 40 y Clobisdin."},
+{q:"La melatonina se sintetiza según…",o:["El pH de la piel","El ritmo circadiano","La temperatura ambiente","La cantidad de sebo"],a:1,e:"De ahí su uso en productos de noche."},
+{q:"¿Qué ingrediente NO es un despigmentante?",o:["Ácido tranexámico","4-n-butilresorcinol","Niacinamida","Vaselina"],a:3,e:"La vaselina es un oclusivo, no un despigmentante."},
+{q:"El ácido hialurónico de alto peso molecular…",o:["Penetra en profundidad","Actúa en superficie (hidratación superficial)","No hidrata","Exfolia"],a:1,e:"El de bajo PM penetra más (acción rellenadora)."},
+{q:"¿Qué producto es un complemento alimenticio?",o:["SunISDIN VitAox Ultra","Eryfotona AK","FotoUltra Redness","Facial Mist"],a:0,e:"También SunISDIN Pigment; se toman en cápsulas."},
+{q:"El daño solar directo por UVB afecta principalmente al…",o:["Colágeno","ADN (dímeros de pirimidina)","Sebo","Melanosoma"],a:1,e:"Forma CPDs; si no se reparan, mutación."},
+{q:"El campo de cancerización en la queratosis actínica es…",o:["Una mancha benigna","Lesiones en el área contigua a la principal","Un tipo de filtro","Una textura"],a:1,e:"Por eso la prevención con fotoprotección es clave."},
+{q:"La combinación UV + polución aumenta la oxidación de la piel…",o:["x1","x2","x3","x10"],a:2,e:"El exposoma acelera el envejecimiento cutáneo."},
+{q:"Los faciales para adultos tipo 'fusion fluid' llevan filtros…",o:["Químicos","Minerales","Sin filtros","Solo PINGs"],a:1,e:"Minerales, igual que los faciales pediátricos según el material."},
+{q:"El Fusion Gel Sport es apto para…",o:["Aplicar sobre piel húmeda (wet skin)","Solo piel seca","Solo la cara","La zona íntima"],a:0,e:"Ultraligero, invisible, muy resistente al agua y al sudor."},
+{q:"¿Qué activo da protección celular frente al daño oxidativo del CALOR?",o:["Physalis pubescens (Thermal Aging Protection)","Urea","Ectoína","Retinal"],a:0,e:"Presente en FW Magic by Alcaraz y Fusion Gel Sport."},
+{q:"El Óvulo vaginal ISDIN Woman es un…",o:["Cosmético","Producto sanitario que restaura el microbioma","Complemento oral","Filtro solar"],a:1,e:"Con Lactobacillus rhamnosus y Melaleuca; 7 días de aplicación."},
+{q:"La piel correctamente hidratada…",o:["Pierde la barrera","Mantiene la integridad de la barrera y se regenera mejor","No influye en los activos","Aumenta las arrugas"],a:1,e:"Mejora elasticidad y facilita la penetración de activos."},
+{q:"¿Qué producto tiene 'triple acción antirrojeces'?",o:["FotoUltra Redness","Active Unify","Eryfotona AK","Body Oil"],a:0,e:"Reduce rojeces, reactividad e irritación con SPF50."},
+{q:"El objetivo de aprobado del examen es…",o:["40/60","30/60 (50%)","50/60","20/60"],a:1,e:"Con 30 aciertos sobre 60 se aprueba."},
+{q:"Psorisdin está indicado para…",o:["Psoriasis","Acné","Manchas","Caída"],a:0,e:"Cuidado de la piel con psoriasis."}
+];
+
+const EXAMS = [
+  {name:"Examen 1", sub:"Repaso general del portafolio", data:EX1},
+  {name:"Examen 2", sub:"Ingredientes, acné, mujer y dermatología", data:EX2},
+  {name:"Examen 3", sub:"Simulacro de refuerzo", data:EX3},
+];
+
+/* ============ LÓGICA ============ */
+const app = document.getElementById('app');
+let current=null, answers=[], graded=false, order=[];
+
+function menu(){
+  current=null; graded=false;
+  let html = `<div class="card"><p style="margin-top:0">Elige un simulacro. Cada uno tiene <b>60 preguntas</b> con opciones A–D. Al terminar, pulsa <b>Corregir examen</b> para ver tu nota y las respuestas correctas con explicación.</p></div>`;
+  EXAMS.forEach((ex,i)=>{
+    html += `<button class="menu-btn" onclick="start(${i})"><b>${ex.name}</b><span>${ex.sub} · 60 preguntas</span></button>`;
+  });
+  html += `<p class="note">Consejo: hazlos varias veces hasta superar el 50% con holgura. Las preguntas se barajan en cada intento.</p>`;
+  app.innerHTML = html; window.scrollTo(0,0);
+}
+
+function shuffle(n){ let a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function start(i){
+  current=i; graded=false;
+  const n=EXAMS[i].data.length;
+  answers=new Array(n).fill(null);
+  order=shuffle(n);
+  render();
+}
+
+function render(){
+  const ex=EXAMS[current], d=ex.data;
+  const done=answers.filter(x=>x!==null).length;
+  let html = `<div class="bar">
+      <button class="ghost" onclick="menu()">← Menú</button>
+      <div class="progress"><i style="width:${done/d.length*100}%"></i></div>
+      <span class="count">${done}/${d.length}</span>
+    </div>`;
+  html += `<div class="card"><b style="color:var(--navy);font-size:18px">${ex.name}</b> <span style="color:#5a6b78">· ${ex.sub}</span></div>`;
+  order.forEach((qi,pos)=>{
+    const item=d[qi]; const letters=['A','B','C','D'];
+    html += `<div class="card"><div class="qnum">Pregunta ${pos+1} de ${d.length}</div><div class="qtext">${item.q}</div>`;
+    item.o.forEach((op,oi)=>{
+      let cls='opt'; let tag='';
+      const chosen=answers[qi]===oi;
+      if(!graded && chosen) cls+=' sel';
+      if(graded){
+        if(oi===item.a){cls+=' correct'; tag='<span class="tag" style="color:var(--green)">✓ Correcta</span>';}
+        else if(chosen){cls+=' wrong'; tag='<span class="tag" style="color:var(--red)">✗ Tu respuesta</span>';}
+      }
+      html += `<label class="${cls}"><input type="radio" name="q${qi}" ${chosen?'checked':''} ${graded?'disabled':''} onclick="pick(${qi},${oi})"><b>${letters[oi]})</b> ${op}${tag}</label>`;
+    });
+    if(graded){ html += `<div class="exp"><b>Explicación:</b> ${item.e}</div>`; }
+    html += `</div>`;
+  });
+  if(!graded){
+    html += `<div class="toolbar"><button class="primary" onclick="grade()">Corregir examen</button></div>`;
+    html += `<p class="note">Puedes corregir aunque no las hayas contestado todas (contarán como falladas).</p>`;
+  }
+  app.innerHTML = html; window.scrollTo(0,0);
+  if(graded) showScore();
+}
+
+function pick(qi,oi){ answers[qi]=oi; const done=answers.filter(x=>x!==null).length;
+  const bar=document.querySelector('.progress i'); if(bar) bar.style.width=(done/EXAMS[current].data.length*100)+'%';
+  const c=document.querySelector('.count'); if(c) c.textContent=done+'/'+EXAMS[current].data.length;
+  document.querySelectorAll(`input[name="q${qi}"]`).forEach((el,i)=>{el.closest('.opt').classList.toggle('sel', i===oi);});
+}
+
+function grade(){ graded=true; render(); }
+
+function showScore(){
+  const d=EXAMS[current].data;
+  let score=0; answers.forEach((ans,qi)=>{ if(ans===d[qi].a) score++; });
+  const pass=score>=30;
+  const box=document.createElement('div'); box.className='card scorebox';
+  box.innerHTML=`<div class="big" style="color:${pass?'var(--green)':'var(--red)'}">${score}<span style="font-size:24px;color:#8794a0">/60</span></div>
+    <div class="badge ${pass?'pass':'fail'}">${pass?'APROBADO ✓':'No aprobado'}</div>
+    <p style="color:#5a6b78;margin:12px 0 0">${pass?'¡Muy bien! Has superado el 50%. Repítelo para afianzar.':'Necesitas 30/60. Repasa la guía y las preguntas falladas e inténtalo de nuevo.'}</p>
+    <div class="toolbar">
+      <button class="ghost" onclick="showWrong()">Ver solo las falladas</button>
+      <button class="ghost" onclick="render()">Ver todas</button>
+      <button class="primary" onclick="start(${current})">Repetir examen</button>
+      <button class="ghost" onclick="menu()">Otro examen</button>
+    </div>`;
+  app.insertBefore(box, app.children[1]?app.children[2]:null);
+  window.scrollTo(0,0);
+}
+
+function showWrong(){
+  const d=EXAMS[current].data; const letters=['A','B','C','D'];
+  let wrong=order.filter(qi=>answers[qi]!==d[qi].a);
+  let html=`<div class="bar"><button class="ghost" onclick="render()">← Ver todas</button><span class="count">${wrong.length} falladas</span></div>`;
+  if(wrong.length===0){ html+=`<div class="card"><b style="color:var(--green)">¡Perfecto! No has fallado ninguna. 🎉</b></div>`; }
+  wrong.forEach((qi,pos)=>{
+    const item=d[qi];
+    html+=`<div class="card"><div class="qnum">Fallada ${pos+1}</div><div class="qtext">${item.q}</div>`;
+    item.o.forEach((op,oi)=>{
+      let cls='opt'; let tag='';
+      if(oi===item.a){cls+=' correct'; tag='<span class="tag" style="color:var(--green)">✓ Correcta</span>';}
+      else if(answers[qi]===oi){cls+=' wrong'; tag='<span class="tag" style="color:var(--red)">✗ Tu respuesta</span>';}
+      html+=`<label class="${cls}"><b>${letters[oi]})</b> ${op}${tag}</label>`;
+    });
+    html+=`<div class="exp"><b>Explicación:</b> ${item.e}</div></div>`;
+  });
+  html+=`<div class="toolbar"><button class="primary" onclick="start(${current})">Repetir examen</button><button class="ghost" onclick="menu()">Menú</button></div>`;
+  app.innerHTML=html; window.scrollTo(0,0);
+}
+
+menu();
+</script>
+</body>
+</html>
